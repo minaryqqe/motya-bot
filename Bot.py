@@ -1,4 +1,5 @@
 import time
+import sys
 import os
 import vk_api
 from vk_api.longpoll import VkLongPoll, VkEventType
@@ -8,6 +9,7 @@ from vk_api.keyboard import VkKeyboard, VkKeyboardColor
 from dotenv import load_dotenv
 
 load_dotenv()
+sys.stdout.reconfigure(line_buffering=True)
 
 keyboard_next = VkKeyboard(one_time=True)
 keyboard_next.add_button('➡️ Дальше', color=VkKeyboardColor.PRIMARY)
@@ -42,14 +44,12 @@ keyboard_routes.add_button('Центр Моти: коты, купола и та�
 keyboard_routes.add_line()
 keyboard_routes.add_button('🏠 В главное меню', color=VkKeyboardColor.PRIMARY)
 
-
-
 token = os.getenv("VK_TOKEN")
+GROUP_ID = int(os.getenv("GROUP_ID"))
 
 authorize = vk_api.VkApi(token=token)
 longpoll = VkLongPoll(authorize)
 upload = VkUpload(authorize)
-GROUP_ID = int(os.getenv("GROUP_ID"))
 
 step = {}
 
@@ -255,103 +255,108 @@ def point7(sender):
 
 preload_photos()
 
-for event in longpoll.listen():
+while True:
     try:
-        if event.type == VkEventType.MESSAGE_NEW and event.to_me and event.text:
-            reseived_message = event.text
-            sender = event.user_id
+        for event in longpoll.listen():
+            try:
+                if event.type == VkEventType.MESSAGE_NEW and event.to_me and event.text:
+                    reseived_message = event.text
+                    sender = event.user_id
 
-            if reseived_message == "Старт" or reseived_message == "старт" or reseived_message == "🏠 В главное меню":
-                step.pop(sender, None)
+                    if reseived_message == "Старт" or reseived_message == "старт" or reseived_message == "🏠 В главное меню":
+                        step.pop(sender, None)
 
-                write_message(
-                    sender,
-                    "Мур!🐱 Я Мотя - кошка, которая знает города.\n\n"
-                    "Хочешь, пойдём гулять вместе?\n\n"
-                    "Я покажу тебе свои любимые места, расскажу истории и даже дам маленькие задания.\n"
-                    "Выбирай, куда пойдём: 👇",
-                    kb=keyboard
-                )
+                        write_message(
+                            sender,
+                            "Мур!🐱 Я Мотя - кошка, которая знает города.\n\n"
+                            "Хочешь, пойдём гулять вместе?\n\n"
+                            "Я покажу тебе свои любимые места, расскажу истории и даже дам маленькие задания.\n"
+                            "Выбирай, куда пойдём: 👇",
+                            kb=keyboard
+                        )
 
-            elif reseived_message == "📍 Где найти Мотю?":
-                write_message(
-                    sender,
-                    "Меня можно не только встретить на улице, но и забрать с собой \n\n"
-                    "Вот места, где лежат мои сувениры: \n\n"
-                    "📍Невский пр., 56 - Магазин сувениров \n"
-                    "📍Малый пр., 12 - Кафе «У Моти» \n"
-                    "📍Малый пр., 12 - Кафе «У Моти» \n"
-                    "Заходи в гости, буду ждать!",
-                    kb=keyboard_back
-                )
+                    elif reseived_message == "📍 Где найти Мотю?":
+                        write_message(
+                            sender,
+                            "Меня можно не только встретить на улице, но и забрать с собой \n\n"
+                            "Вот места, где лежат мои сувениры: \n\n"
+                            "📍Невский пр., 56 - Магазин сувениров \n"
+                            "📍Малый пр., 12 - Кафе «У Моти» \n"
+                            "📍Малый пр., 12 - Кафе «У Моти» \n"
+                            "Заходи в гости, буду ждать!",
+                            kb=keyboard_back
+                        )
 
-            elif reseived_message == "🐈 Маршруты":
-                write_message(
-                    sender,
-                    "Пока у меня есть маршруты по Петербургу. Остальные города - совсем скоро!",
-                    kb=keyboard_spb
-                )
+                    elif reseived_message == "🐈 Маршруты":
+                        write_message(
+                            sender,
+                            "Пока у меня есть маршруты по Петербургу. Остальные города - совсем скоро!",
+                            kb=keyboard_spb
+                        )
 
-            elif reseived_message == "🌉 Санкт-Петербург":
-                write_message(
-                    sender,
-                    "На данном этапе доступен один маршрут. \n\n"
-                    "Выбери маршрут:",
-                    kb=keyboard_routes
-                )
+                    elif reseived_message == "🌉 Санкт-Петербург":
+                        write_message(
+                            sender,
+                            "На данном этапе доступен один маршрут. \n\n"
+                            "Выбери маршрут:",
+                            kb=keyboard_routes
+                        )
 
-            elif reseived_message == "Центр Моти: коты, купола и тайные двери":
-                point1(sender)
+                    elif reseived_message == "Центр Моти: коты, купола и тайные двери":
+                        point1(sender)
 
-            elif reseived_message == "➡️ Дальше":
-                s = step.get(sender, 1)
-                if s == 1:
-                    point2(sender)
-                elif s == 2:
-                    point3(sender)
-                elif s == 3:
-                    point4(sender)
-                elif s == 4:
-                    point5(sender)
-                elif s == 5:
-                    point6(sender)
-                elif s == 6:
-                    point7(sender)
+                    elif reseived_message == "➡️ Дальше":
+                        s = step.get(sender, 1)
+                        if s == 1:
+                            point2(sender)
+                        elif s == 2:
+                            point3(sender)
+                        elif s == 3:
+                            point4(sender)
+                        elif s == 4:
+                            point5(sender)
+                        elif s == 5:
+                            point6(sender)
+                        elif s == 6:
+                            point7(sender)
 
-            elif reseived_message == "⬅️ Назад":
-                s = step.get(sender, 1)
-                if s == 2:
-                    point1(sender)
-                elif s == 3:
-                    point2(sender)
-                elif s == 4:
-                    point3(sender)
-                elif s == 5:
-                    point4(sender)
-                elif s == 6:
-                    point5(sender)
-                elif s == 7:
-                    point6(sender)
-                else:
-                    point1(sender)
+                    elif reseived_message == "⬅️ Назад":
+                        s = step.get(sender, 1)
+                        if s == 2:
+                            point1(sender)
+                        elif s == 3:
+                            point2(sender)
+                        elif s == 4:
+                            point3(sender)
+                        elif s == 5:
+                            point4(sender)
+                        elif s == 6:
+                            point5(sender)
+                        elif s == 7:
+                            point6(sender)
+                        else:
+                            point1(sender)
 
-            elif reseived_message == "➡️ Завершить":
-                write_message(
-                    sender,
-                    "Ура! Ты прошёл весь мой мур-ршрут! Надеюсь, он понравился тебе так же, как мне - греться на этих карнизах и смотреть на прохожих.\n\n"
-                    "Если хочешь сохранить этот маршрут на память или взять с собой в другие города - у меня есть милые сувениры: дневник путешествий для твоих заметок, открытки и многое другое😻\n\n"
-                    "Загляни в гости:\n"
-                    "📍 Невский пр., 56\n"
-                    "📍 Малый пр., 12\n"
-                    "📍 Или закажи на сайте: example.com\n"
-                    "Мур-мур, до новых встреч в городе! 🐾",
-                    kb=keyboard_back
-                )
-            else:
-                write_message(
-                    sender,
-                    "Мур? Я тебя не понимаю 🐱\nНапиши «Старт», чтобы начать!",
-                    kb=keyboard
-                )
+                    elif reseived_message == "➡️ Завершить":
+                        write_message(
+                            sender,
+                            "Ура! Ты прошёл весь мой мур-ршрут! Надеюсь, он понравился тебе так же, как мне - греться на этих карнизах и смотреть на прохожих.\n\n"
+                            "Если хочешь сохранить этот маршрут на память или взять с собой в другие города - у меня есть милые сувениры: дневник путешествий для твоих заметок, открытки и многое другое😻\n\n"
+                            "Загляни в гости:\n"
+                            "📍 Невский пр., 56\n"
+                            "📍 Малый пр., 12\n"
+                            "📍 Или закажи на сайте: example.com\n"
+                            "Мур-мур, до новых встреч в городе! 🐾",
+                            kb=keyboard_back
+                        )
+                    else:
+                        write_message(
+                            sender,
+                            "Мур? Я тебя не понимаю 🐱\nНапиши «Старт», чтобы начать!",
+                            kb=keyboard
+                        )
+            except Exception as e:
+                print(f"❌ Ошибка обработки события: {e}")
     except Exception as e:
-        print(f"❌ Ошибка обработки события: {e}")
+        print(f"⚠️ LongPoll упал, переподключение через 5 сек: {e}")
+        time.sleep(5)
