@@ -257,7 +257,7 @@ preload_photos()
 
 while True:
     try:
-        print("🔄 Создаю новое LongPoll-соединение")
+        print("новое LongPoll-соединение")
         longpoll = VkLongPoll(authorize, wait=60)
 
         for event in longpoll.listen():
@@ -359,8 +359,8 @@ while True:
                             kb=keyboard
                         )
             except Exception as e:
-                print(f"❌ Ошибка обработки события: {e}")
+                print(f" Ошибка обработки события: {e}")
 
     except Exception as e:
-        print(f"⚠️ LongPoll упал, пересоздаю через 5 сек: {e}")
+        print(f"LongPoll упал{e}")
         time.sleep(5)
