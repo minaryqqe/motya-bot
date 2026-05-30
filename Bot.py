@@ -74,10 +74,10 @@ def get_photo_attachment(point_num):
     path = foto[point_num]
 
     if not os.path.exists(path):
-        print(f" Файл не найден: {path}")
+        print("Файл не найден: {path}")
         return None
     if os.path.getsize(path) == 0:
-        print(f" Файл пустой: {path}")
+        print("Файл пустой: {path}")
         return None
 
     for attempt in range(3):
@@ -86,21 +86,21 @@ def get_photo_attachment(point_num):
             photo_cache[point_num] = f"photo{photo['owner_id']}_{photo['id']}"
             return photo_cache[point_num]
         except Exception as e:
-            print(f" Попытка {attempt + 1} загрузки фото {point_num} не удалась: {e}")
+            print("Попытка {attempt + 1} загрузки фото {point_num} не удалась: {e}")
             time.sleep(2)
 
-    print(f" Не удалось загрузить фото {point_num}")
+    print("Не удалось загрузить фото {point_num}")
     return None
 
 
 def preload_photos():
-    print(" Предзагрузка фотографий")
+    print("Предзагрузка фотографий")
     for num in foto:
         result = get_photo_attachment(num)
         if result:
-            print(f" Фото {num} загружено")
+            print("Фото {num} загружено")
         else:
-            print(f" Фото {num} НЕ загружено")
+            print("Фото {num} НЕ загружено")
         time.sleep(0.5)
     print(" Предзагрузка завершена\n")
 
@@ -257,7 +257,7 @@ def point7(sender):
 preload_photos()
 
 last_event_time = time.time()
-TIMEOUT_SECONDS = 900  # 15 минут тишины = перезапуск
+TIMEOUT_SECONDS = 900
 
 def watchdog():
     global last_event_time
@@ -265,20 +265,18 @@ def watchdog():
         time.sleep(60)
         silence = time.time() - last_event_time
         if silence > TIMEOUT_SECONDS:
-            print(f"⏰ Тишина {int(silence)} сек — принудительный перезапуск процесса")
             os._exit(1)
 
 threading.Thread(target=watchdog, daemon=True).start()
 
 while True:
     try:
-        print("🔄 новое LongPoll-соединение")
         longpoll = VkBotLongPoll(authorize, group_id=GROUP_ID)
         last_event_time = time.time()
 
         for event in longpoll.listen():
             last_event_time = time.time()
-            print(f"📨 Событие: {event.type}")
+            print(f"новое событие: {event.type}")
             try:
                 if event.type == VkBotEventType.MESSAGE_NEW:
                     message = event.obj.message
@@ -381,8 +379,7 @@ while True:
                             kb=keyboard
                         )
             except Exception as e:
-                print(f"❌ Ошибка обработки события: {e}")
+                print("ошибка обработки события: {e}")
 
     except Exception as e:
-        print(f"⚠️ LongPoll упал, пересоздаю через 5 сек: {e}")
         time.sleep(5)
