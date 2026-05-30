@@ -98,11 +98,11 @@ def preload_photos():
     for num in foto:
         result = get_photo_attachment(num)
         if result:
-            print("Фото {num} загружено")
+            print("fФото {num} загружено")
         else:
-            print("Фото {num} НЕ загружено")
+            print("fФото {num} НЕ загружено")
         time.sleep(0.5)
-    print(" Предзагрузка завершена\n")
+    print("Предзагрузка завершена\n")
 
 
 def write_message(sender, message, kb=None):
@@ -276,7 +276,7 @@ while True:
 
         for event in longpoll.listen():
             last_event_time = time.time()
-            print(f"новое событие: {event.type}")
+            print(f"Новое событие: {event.type}")
             try:
                 if event.type == VkBotEventType.MESSAGE_NEW:
                     message = event.obj.message
