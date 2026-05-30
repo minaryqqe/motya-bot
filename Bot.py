@@ -74,10 +74,10 @@ def get_photo_attachment(point_num):
     path = foto[point_num]
 
     if not os.path.exists(path):
-        print("Файл не найден: {path}")
+        print(f"Файл не найден: {path}")
         return None
     if os.path.getsize(path) == 0:
-        print("Файл пустой: {path}")
+        print(f"Файл пустой: {path}")
         return None
 
     for attempt in range(3):
@@ -86,10 +86,10 @@ def get_photo_attachment(point_num):
             photo_cache[point_num] = f"photo{photo['owner_id']}_{photo['id']}"
             return photo_cache[point_num]
         except Exception as e:
-            print("Попытка {attempt + 1} загрузки фото {point_num} не удалась: {e}")
+            print(f"Попытка {attempt + 1} загрузки фото {point_num} не удалась: {e}")
             time.sleep(2)
 
-    print("Не удалось загрузить фото {point_num}")
+    print(f"Не удалось загрузить фото {point_num}")
     return None
 
 
@@ -98,11 +98,11 @@ def preload_photos():
     for num in foto:
         result = get_photo_attachment(num)
         if result:
-            print("fФото {num} загружено")
+            print(f"Фото {num} загружено")
         else:
-            print("fФото {num} НЕ загружено")
+            print(f"Фото {num} НЕ загружено")
         time.sleep(0.5)
-    print("Предзагрузка завершена\n")
+    print(f"Предзагрузка завершена\n")
 
 
 def write_message(sender, message, kb=None):
@@ -379,7 +379,7 @@ while True:
                             kb=keyboard
                         )
             except Exception as e:
-                print("ошибка обработки события: {e}")
+                print(f"ошибка обработки события: {e}")
 
     except Exception as e:
         time.sleep(5)
