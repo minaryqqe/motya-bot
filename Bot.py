@@ -272,12 +272,12 @@ threading.Thread(target=watchdog, daemon=True).start()
 
 while True:
     try:
-        print("🔄 новое LongPoll-соединение")
+        print("новое LongPoll-соединение")
         longpoll = VkLongPoll(authorize, wait=25)
         last_event_time = time.time()
-
         for event in longpoll.listen():
             last_event_time = time.time()
+            print("Событие: {event.type}")
             try:
                 if event.type == VkEventType.MESSAGE_NEW and event.to_me and event.text:
                     reseived_message = event.text
