@@ -257,6 +257,9 @@ preload_photos()
 
 while True:
     try:
+        print("🔄 Создаю новое LongPoll-соединение")
+        longpoll = VkLongPoll(authorize, wait=60)
+
         for event in longpoll.listen():
             try:
                 if event.type == VkEventType.MESSAGE_NEW and event.to_me and event.text:
@@ -357,6 +360,7 @@ while True:
                         )
             except Exception as e:
                 print(f"❌ Ошибка обработки события: {e}")
+
     except Exception as e:
-        print(f"⚠️ LongPoll упал, переподключение через 5 сек: {e}")
+        print(f"⚠️ LongPoll упал, пересоздаю через 5 сек: {e}")
         time.sleep(5)
