@@ -1,4 +1,5 @@
 import time
+import threading
 import sys
 import os
 import vk_api
@@ -255,12 +256,28 @@ def point7(sender):
 
 preload_photos()
 
+last_event_time = time.time()
+TIMEOUT_SECONDS = 900
+
+def watchdog():
+    global last_event_time
+    while True:
+        time.sleep(60)  # проверяем раз в минуту
+        silence = time.time() - last_event_time
+        if silence > TIMEOUT_SECONDS:
+            print(f"⏰ Тишина {int(silence)} сек — принудительный перезапуск процесса")
+            os._exit(1)
+
+threading.Thread(target=watchdog, daemon=True).start()
+
 while True:
     try:
-        print("новое LongPoll-соединение")
-        longpoll = VkLongPoll(authorize, wait=60)
+        print("🔄 новое LongPoll-соединение")
+        longpoll = VkLongPoll(authorize, wait=25)
+        last_event_time = time.time()
 
         for event in longpoll.listen():
+            last_event_time = time.time()
             try:
                 if event.type == VkEventType.MESSAGE_NEW and event.to_me and event.text:
                     reseived_message = event.text
@@ -359,8 +376,8 @@ while True:
                             kb=keyboard
                         )
             except Exception as e:
-                print(f" Ошибка обработки события: {e}")
+                print(f"Ошибка обработки события: {e}")
 
     except Exception as e:
-        print(f"LongPoll упал{e}")
+        print(f"LongPoll упал, пересоздаю через 5 сек: {e}")
         time.sleep(5)
